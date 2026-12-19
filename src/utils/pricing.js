@@ -120,10 +120,12 @@ export function evaluateAllCoupons(subtotal, coupons = COUPONS, now = new Date()
   }
 
   return {
-    available: available.map((entry) => ({
-      ...entry,
-      isBest: Boolean(bestOffer && entry.coupon.code === bestOffer.coupon.code),
-    })),
+    available: available
+      .map((entry) => ({
+        ...entry,
+        isBest: Boolean(bestOffer && entry.coupon.code === bestOffer.coupon.code),
+      }))
+      .sort((a, b) => Number(b.isBest) - Number(a.isBest) || b.discount - a.discount),
     unavailable,
     bestOffer,
   };

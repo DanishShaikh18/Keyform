@@ -2,8 +2,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { COUPONS, normalizeCouponCode } from '../data/coupons.js';
 import { PRODUCT_MAP, getDefaultVariant } from '../data/products.js';
 import { calculatePricing, evaluateCoupon, formatINR } from '../utils/pricing.js';
+import { DEFAULT_ADDRESSES, validateAddress } from '../utils/validation.js';
 
 const STORAGE_KEY = 'keyform_shop_state_v1';
+const ADDRESSES_KEY = 'keyform_addresses_v1';
+const LAST_ORDER_KEY = 'keyform_last_order_v1';
+const LAST_METHOD_KEY = 'keyform_last_payment_method_v1';
+const ALLOWED_METHODS = new Set(['upi', 'card', 'netbanking', 'cod']);
 
 const EMPTY_STATE = {
   bag: [],
@@ -83,6 +88,57 @@ function loadPersistedState() {
     };
   } catch {
     return EMPTY_STATE;
+  }
+}
+
+function loadPersistedAddresses() {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return { addresses: DEFAULT_ADDRESSES, selectedAddressId: DEFAULT_ADDRESSES[0].id };
+  }
+  try {
+    const raw = window.localStorage.getItem(ADDRESSES_KEY);
+    if (!raw) {
+      return { addresses: DEFAULT_ADDRESSES, selectedAddressId: DEFAULT_ADDRESSES[0].id };
+    }
+    const parsed = JSON.parse(raw);
+    const list = Array.isArray(parsed?.addresses)
+      ? parsed.addresses.filter((addr) => addr && addr.id && validateAddress(addr).valid)
+      : [];
+    if (list.length === 0) {
+      return { addresses: DEFAULT_ADDRESSES, selectedAddressId: DEFAULT_ADDRESSES[0].id };
+    }
+    const selectedExists = list.some((addr) => addr.id === parsed.selectedAddressId);
+    return {
+      addresses: list,
+      selectedAddressId: selectedExists ? parsed.selectedAddressId : list[0].id,
+    };
+  } catch {
+    return { addresses: DEFAULT_ADDRESSES, selectedAddressId: DEFAULT_ADDRESSES[0].id };
+  }
+}
+
+function loadLastOrder() {
+  if (typeof window === 'undefined' || !window.localStorage) return null;
+  try {
+    const raw = window.localStorage.getItem(LAST_ORDER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || !parsed.orderId || !Array.isArray(parsed.items)) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function loadLastPaymentMethod() {
+  if (typeof window === 'undefined' || !window.localStorage) return 'upi';
+  try {
+    const raw = window.localStorage.getItem(LAST_METHOD_KEY);
+    return raw && ALLOWED_METHODS.has(raw) ? raw : 'upi';
+  } catch {
+    return 'upi';
   }
 }
 
@@ -170,6 +226,14 @@ function shopReducer(state, action) {
       return { ...state, bag: next };
     }
 
+    case 'CLEAR_BAG': {
+      return {
+        ...state,
+        bag: [],
+        appliedCouponCode: null,
+      };
+    }
+
     case 'TOGGLE_WISHLIST': {
       const { productId } = action;
       if (!PRODUCT_MAP[productId]) return state;
@@ -214,6 +278,9 @@ const ShopContext = createContext(null);
 
 export function ShopProvider({ children }) {
   const [state, dispatch] = useReducer(shopReducer, undefined, loadPersistedState);
+  const [addressState, setAddressState] = useState(loadPersistedAddresses);
+  const [lastOrder, setLastOrder] = useState(loadLastOrder);
+  const [lastPaymentMethod, setLastPaymentMethod] = useState(loadLastPaymentMethod);
   const [lastRemoved, setLastRemoved] = useState(null);
   const [couponNotice, setCouponNotice] = useState(null);
   const [toast, setToast] = useState(null);
@@ -236,7 +303,7 @@ export function ShopProvider({ children }) {
     };
   }, []);
 
-  // Persist only minimal raw state (no calculated totals)
+  // Persist only minimal raw shopping state (no calculated totals)
   useEffect(() => {
     try {
       window.localStorage.setItem(
@@ -251,6 +318,26 @@ export function ShopProvider({ children }) {
       // Ignore storage quota errors cleanly
     }
   }, [state.bag, state.wishlist, state.appliedCouponCode]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(ADDRESSES_KEY, JSON.stringify(addressState));
+    } catch {
+      // Ignore storage quota errors cleanly
+    }
+  }, [addressState]);
+
+  useEffect(() => {
+    try {
+      if (lastOrder) {
+        window.localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(lastOrder));
+      } else {
+        window.localStorage.removeItem(LAST_ORDER_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors cleanly
+    }
+  }, [lastOrder]);
 
   const pricing = useMemo(
     () =>
@@ -359,9 +446,7 @@ export function ShopProvider({ children }) {
       }
       dispatch({ type: 'APPLY_COUPON', code: evaluation.coupon.code });
       setCouponNotice(null);
-      showToast(
-        `Applied ${evaluation.coupon.code} — saving ${formatINR(evaluation.discount)}.`
-      );
+      showToast(`Applied ${evaluation.coupon.code} — saving ${formatINR(evaluation.discount)}.`);
       return evaluation;
     },
     [pricing.subtotal, showToast]
@@ -377,6 +462,69 @@ export function ShopProvider({ children }) {
 
   const dismissCouponNotice = useCallback(() => {
     setCouponNotice(null);
+  }, []);
+
+  const selectAddress = useCallback((addressId) => {
+    setAddressState((prev) =>
+      prev.addresses.some((addr) => addr.id === addressId)
+        ? { ...prev, selectedAddressId: addressId }
+        : prev
+    );
+  }, []);
+
+  const saveAddress = useCallback(
+    (addressData) => {
+      const clean = {
+        id: addressData.id || `addr-${Date.now()}`,
+        fullName: String(addressData.fullName ?? '').trim(),
+        mobile: String(addressData.mobile ?? '').trim(),
+        addressLine: String(addressData.addressLine ?? '').trim(),
+        landmark: String(addressData.landmark ?? '').trim(),
+        city: String(addressData.city ?? '').trim(),
+        state: String(addressData.state ?? '').trim(),
+        pinCode: String(addressData.pinCode ?? '').trim(),
+      };
+
+      setAddressState((prev) => {
+        const exists = prev.addresses.some((addr) => addr.id === clean.id);
+        const addresses = exists
+          ? prev.addresses.map((addr) => (addr.id === clean.id ? clean : addr))
+          : [...prev.addresses, clean];
+        return {
+          addresses,
+          selectedAddressId: clean.id,
+        };
+      });
+      showToast(addressData.id ? 'Updated delivery address.' : 'Added new delivery address.');
+      return clean;
+    },
+    [showToast]
+  );
+
+  const completeOrder = useCallback((snapshot, { rememberMethod = true, method } = {}) => {
+    setLastOrder(snapshot);
+    setLastRemoved(null);
+    setCouponNotice(null);
+
+    try {
+      if (rememberMethod && method && ALLOWED_METHODS.has(method)) {
+        setLastPaymentMethod(method);
+        window.localStorage.setItem(LAST_METHOD_KEY, method);
+      } else if (!rememberMethod) {
+        setLastPaymentMethod('upi');
+        window.localStorage.removeItem(LAST_METHOD_KEY);
+      }
+    } catch {
+      // Ignore storage errors cleanly
+    }
+
+    dispatch({ type: 'CLEAR_BAG' });
+  }, []);
+
+  const clearBagAndCoupon = useCallback(() => {
+    setLastRemoved(null);
+    setCouponNotice(null);
+    dispatch({ type: 'CLEAR_BAG' });
   }, []);
 
   const detailedBag = useMemo(
@@ -395,12 +543,24 @@ export function ShopProvider({ children }) {
     [state.bag]
   );
 
+  const selectedAddress = useMemo(
+    () =>
+      addressState.addresses.find((addr) => addr.id === addressState.selectedAddressId) ??
+      addressState.addresses[0] ??
+      null,
+    [addressState]
+  );
+
   const value = useMemo(
     () => ({
       bag: detailedBag,
       wishlist: state.wishlist,
       appliedCouponCode: state.appliedCouponCode,
       pricing,
+      addresses: addressState.addresses,
+      selectedAddress,
+      lastOrder,
+      lastPaymentMethod,
       lastRemoved,
       couponNotice,
       toast,
@@ -417,6 +577,10 @@ export function ShopProvider({ children }) {
       applyCoupon,
       removeCoupon,
       dismissCouponNotice,
+      selectAddress,
+      saveAddress,
+      completeOrder,
+      clearBagAndCoupon,
       showToast,
     }),
     [
@@ -424,6 +588,10 @@ export function ShopProvider({ children }) {
       state.wishlist,
       state.appliedCouponCode,
       pricing,
+      addressState.addresses,
+      selectedAddress,
+      lastOrder,
+      lastPaymentMethod,
       lastRemoved,
       couponNotice,
       toast,
@@ -439,6 +607,10 @@ export function ShopProvider({ children }) {
       applyCoupon,
       removeCoupon,
       dismissCouponNotice,
+      selectAddress,
+      saveAddress,
+      completeOrder,
+      clearBagAndCoupon,
       showToast,
     ]
   );

@@ -275,6 +275,8 @@ export default function Bag() {
                             <label className="variant-select-wrap">
                               <span className="mono-sm muted-text sr-only">Colour</span>
                               <select
+                                id={`bag-color-${item.product.id}`}
+                                name={`bag-color-${item.product.id}`}
                                 value={item.color}
                                 onChange={(event) =>
                                   updateItemVariant(item.key, { color: event.target.value })
@@ -293,6 +295,8 @@ export default function Bag() {
                             <label className="variant-select-wrap">
                               <span className="mono-sm muted-text sr-only">{product.optionLabel}</span>
                               <select
+                                id={`bag-option-${item.product.id}`}
+                                name={`bag-option-${item.product.id}`}
                                 value={item.option}
                                 onChange={(event) =>
                                   updateItemVariant(item.key, { option: event.target.value })

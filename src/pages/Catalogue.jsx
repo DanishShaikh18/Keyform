@@ -252,6 +252,8 @@ export default function Catalogue() {
               >
                 <input
                   ref={searchInputRef}
+                  id="catalogue-search-desktop"
+                  name="search"
                   type="search"
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}

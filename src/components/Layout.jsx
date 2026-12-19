@@ -203,6 +203,8 @@ export default function Layout({
             >
               <input
                 ref={mobileSearchInputRef}
+                id="catalogue-search-mobile"
+                name="mobile-search"
                 type="search"
                 value={searchQuery}
                 onChange={(event) => onSearchChange?.(event.target.value)}
