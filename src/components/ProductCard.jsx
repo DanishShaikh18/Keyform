@@ -15,6 +15,7 @@ export default function ProductCard({
   onSelectOption,
   onConfirmAdd,
   isMobile,
+  index = 0,
 }) {
   const [imageIdx, setImageIdx] = useState(0);
   const touchStartXRef = useRef(null);
@@ -60,13 +61,19 @@ export default function ProductCard({
   };
 
   return (
-    <article className="product-card">
+    <article
+      className={`product-card ${isOpen ? 'product-card--open' : ''}`}
+      style={{ '--stagger-idx': Math.min(index, 11) }}
+    >
       <div
         className="product-card__media"
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
+        onClick={() => {
+          if (!isOpen) onOpenPicker(product.id);
+        }}
       >
         <img
           src={activeImage}
@@ -74,6 +81,20 @@ export default function ProductCard({
           loading="lazy"
           className="product-card__img"
         />
+
+        {/* Diagonal specular sheen sweep on hover */}
+        <span className="product-card__sheen" aria-hidden="true" />
+
+        {/* Technical corner drafting brackets on hover */}
+        <span className="corner-bracket corner-bracket--tl" aria-hidden="true" />
+        <span className="corner-bracket corner-bracket--tr" aria-hidden="true" />
+        <span className="corner-bracket corner-bracket--bl" aria-hidden="true" />
+        <span className="corner-bracket corner-bracket--br" aria-hidden="true" />
+
+        {/* Slide-up quick configure strip */}
+        <span className="product-card__quick-cta mono-sm" aria-hidden="true">
+          CONFIGURE INSTRUMENT →
+        </span>
 
         {hasMultipleImages && (
           <span className="product-card__frame-label tabular-nums">
@@ -99,7 +120,10 @@ export default function ProductCard({
 
         <button
           type="button"
-          onClick={() => onToggleWishlist(product.id)}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleWishlist(product.id);
+          }}
           aria-label={
             isWished ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`
           }

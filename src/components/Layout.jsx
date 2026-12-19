@@ -43,6 +43,30 @@ export default function Layout({
   const wishlistDrawerRef = useRef(null);
   const mobileSearchInputRef = useRef(null);
   const [wasWishlistOpen, setWasWishlistOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [bagBump, setBagBump] = useState(false);
+  const prevBagCountRef = useRef(pricing.itemCount);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      setScrollProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (pricing.itemCount !== prevBagCountRef.current) {
+      prevBagCountRef.current = pricing.itemCount;
+      setBagBump(true);
+      const timer = window.setTimeout(() => setBagBump(false), 380);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
+  }, [pricing.itemCount]);
 
   // Focus management + Tab trap for wishlist drawer
   useEffect(() => {
@@ -122,18 +146,39 @@ export default function Layout({
         Skip to main content
       </a>
 
-      {/* Announcement Strip */}
+      {/* Announcement Marquee Strip */}
       <div className="announcement-strip" role="region" aria-label="Store announcement">
-        <div className="container announcement-strip__inner">
-          <span className="mono-sm">CAT. 01 // FREE DELIVERY ON ORDERS ABOVE ₹999</span>
-          <span className="mono-sm announcement-strip__secondary">
-            CONCEPT HARDWARE CATALOGUE · DEMONSTRATION STOREFRONT
-          </span>
+        <div className="announcement-marquee">
+          <div className="announcement-marquee__track">
+            <span className="mono-sm">CAT. 01 // FREE DELIVERY ON ORDERS ABOVE ₹999</span>
+            <span className="announcement-marquee__dot" aria-hidden="true">■</span>
+            <span className="mono-sm">6063-T6 CNC ALUMINUM · GASKET MOUNT · HOT-SWAP PCB</span>
+            <span className="announcement-marquee__dot" aria-hidden="true">■</span>
+            <span className="mono-sm">USE CODE KEY15 FOR 15% OFF ABOVE ₹1,499</span>
+            <span className="announcement-marquee__dot" aria-hidden="true">■</span>
+            <span className="mono-sm">CONCEPT HARDWARE CATALOGUE · DEMONSTRATION STOREFRONT</span>
+            <span className="announcement-marquee__dot" aria-hidden="true">■</span>
+          </div>
+          <div className="announcement-marquee__track" aria-hidden="true">
+            <span className="mono-sm">CAT. 01 // FREE DELIVERY ON ORDERS ABOVE ₹999</span>
+            <span className="announcement-marquee__dot">■</span>
+            <span className="mono-sm">6063-T6 CNC ALUMINUM · GASKET MOUNT · HOT-SWAP PCB</span>
+            <span className="announcement-marquee__dot">■</span>
+            <span className="mono-sm">USE CODE KEY15 FOR 15% OFF ABOVE ₹1,499</span>
+            <span className="announcement-marquee__dot">■</span>
+            <span className="mono-sm">CONCEPT HARDWARE CATALOGUE · DEMONSTRATION STOREFRONT</span>
+            <span className="announcement-marquee__dot">■</span>
+          </div>
         </div>
       </div>
 
       {/* Persistent Header */}
       <header className="site-header">
+        <div
+          className="scroll-progress-bar"
+          aria-hidden="true"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+        />
         <div className="container site-header__inner">
           <Link to="/" className="brand-link" aria-label="keyform home">
             <span className="accent-dot accent-dot--lg" aria-hidden="true" />
@@ -194,11 +239,17 @@ export default function Layout({
               to="/bag"
               aria-current={isBagPage ? 'page' : undefined}
               aria-label={`Shopping bag (${pricing.itemCount} items)`}
-              className={`keycap-btn-dark bag-btn ${isBagPage ? 'bag-btn--current' : ''}`}
+              className={`keycap-btn-dark bag-btn ${isBagPage ? 'bag-btn--current' : ''} ${
+                bagBump ? 'bag-btn--bump' : ''
+              }`}
             >
               <ShoppingBag size={16} strokeWidth={1.75} aria-hidden="true" />
               <span className="bag-btn__label">Bag</span>
-              <span className="bag-btn__count tabular-nums" aria-hidden="true">
+              <span
+                key={pricing.itemCount}
+                className={`bag-btn__count tabular-nums ${bagBump ? 'bag-count-tick' : ''}`}
+                aria-hidden="true"
+              >
                 {pricing.itemCount}
               </span>
             </Link>
@@ -250,7 +301,8 @@ export default function Layout({
 
       <main
         id="main-content"
-        className={`app-main ${hasMobileStickyBar ? 'app-main--with-sticky-bar' : ''}`}
+        key={location.pathname}
+        className={`app-main page-enter ${hasMobileStickyBar ? 'app-main--with-sticky-bar' : ''}`}
       >
         {children}
       </main>

@@ -43,8 +43,35 @@ export default function Catalogue() {
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== 'undefined' && window.innerWidth < 768
   );
+  const [heroTilt, setHeroTilt] = useState({ rx: 0, ry: 0, px: 50, py: 50, hovering: false });
+  const [activePin, setActivePin] = useState(null);
+  const [heroScrollOffset, setHeroScrollOffset] = useState(0);
 
   const searchInputRef = useRef(null);
+
+  useEffect(() => {
+    const handleHeroScroll = () => {
+      if (window.innerWidth < 768) return;
+      setHeroScrollOffset(Math.min(window.scrollY, 520));
+    };
+    window.addEventListener('scroll', handleHeroScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleHeroScroll);
+  }, []);
+
+  const handleHeroMouseMove = (event) => {
+    if (window.innerWidth < 768) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const px = ((event.clientX - rect.left) / rect.width) * 100;
+    const py = ((event.clientY - rect.top) / rect.height) * 100;
+    const ry = ((px - 50) / 50) * 6;
+    const rx = -((py - 50) / 50) * 5;
+    setHeroTilt({ rx, ry, px, py, hovering: true });
+  };
+
+  const handleHeroMouseLeave = () => {
+    setHeroTilt({ rx: 0, ry: 0, px: 50, py: 50, hovering: false });
+    setActivePin(null);
+  };
 
   useEffect(() => {
     const timer = window.setTimeout(() => setIsLoading(false), 260);
@@ -180,28 +207,55 @@ export default function Catalogue() {
       onSearchChange={setSearchQuery}
     >
       <div className="container">
-        {/* Compact Asymmetric Editorial Hero */}
-        <section aria-labelledby="hero-heading" className="hero">
+        {/* Dramatic Centerpiece Editorial Hero */}
+        <section aria-labelledby="hero-heading" className="hero hero--alive">
+          <div className="hero__grid-bg" aria-hidden="true" />
+
           <div className="hero__content">
             <div className="hero__eyebrow">
               <span className="hero__tag">
-                <span className="accent-dot" aria-hidden="true" />
-                <span className="mono-sm">SERIES 01 // 2026 EDITION</span>
+                <span className="accent-dot accent-dot--pulse" aria-hidden="true" />
+                <span className="mono-sm">
+                  SERIES 01 // 2026 EDITION<span className="cursor-blink" aria-hidden="true">_</span>
+                </span>
               </span>
               <span className="hero__rule" aria-hidden="true" />
               <span className="mono-sm hero__subtag">HARDWARE FOR HUMAN EXPRESSION</span>
             </div>
 
-            <h1 id="hero-heading" className="hero__title">
+            <h1 id="hero-heading" className="hero__title hero-reveal">
               Not just a keyboard. An extension of you.
             </h1>
 
-            <p className="hero__lead">
+            <p className="hero__lead hero-reveal hero-reveal--delay1">
               Precision-milled 6063 aluminum instruments, custom dye-sublimated PBT keycaps, and
               tactile mechanical switches engineered in small batches for daily craft.
             </p>
 
-            <div className="hero__specs">
+            <div className="hero__cta-row hero-reveal hero-reveal--delay2">
+              <button
+                type="button"
+                onClick={() =>
+                  document.getElementById('catalogue')?.scrollIntoView({ behavior: 'smooth' })
+                }
+                className="keycap-btn-dark btn-accent hero__cta-btn"
+              >
+                <span>Explore collection</span>
+                <span className="hero__cta-arrow" aria-hidden="true">↓</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCategory('Keyboards');
+                  document.getElementById('catalogue')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="keycap-btn btn-paper hero__cta-btn"
+              >
+                <span>Shop keyboards</span>
+              </button>
+            </div>
+
+            <div className="hero__specs hero-reveal hero-reveal--delay3">
               <div className="hero__spec-item">
                 <span className="mono-sm hero__spec-label">CHASSIS</span>
                 <span className="mono-md tabular-nums">6063-T6 AL</span>
@@ -217,18 +271,114 @@ export default function Catalogue() {
             </div>
           </div>
 
-          <div className="hero__media">
-            <figure className="hero-figure">
-              <img
-                src={HERO_IMAGE}
-                alt="KEYFORM 75 anodized aluminum mechanical keyboard with cream, carbon, and signal orange keycaps"
-                className="hero-figure__img"
-              />
-              <figcaption className="hero-figure__caption">
-                <span className="mono-sm">FIG. 01 — KF-75 TACTILE (CREAM / CARBON)</span>
-                <span className="mono-sm tabular-nums">₹12,499</span>
-              </figcaption>
-            </figure>
+          <div
+            className="hero__media hero-reveal hero-reveal--delay2"
+            style={{
+              transform: isMobile
+                ? undefined
+                : `translate3d(0, ${heroScrollOffset * -0.06}px, 0) scale(${1 + heroScrollOffset * 0.00018})`,
+            }}
+          >
+            <div
+              className="hero-stage"
+              onMouseMove={handleHeroMouseMove}
+              onMouseLeave={handleHeroMouseLeave}
+              onClick={() => setOpenPickerId('KF-KB01')}
+              role="button"
+              tabIndex={0}
+              aria-label="Configure flagship KEYFORM 75 Tactile keyboard"
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  setOpenPickerId('KF-KB01');
+                }
+              }}
+            >
+              <figure
+                className={`hero-figure hero-figure--showcase ${
+                  heroTilt.hovering ? 'hero-figure--tilting' : ''
+                }`}
+                style={{
+                  transform: `perspective(1100px) rotateX(${heroTilt.rx}deg) rotateY(${heroTilt.ry}deg)`,
+                  '--spot-x': `${heroTilt.px}%`,
+                  '--spot-y': `${heroTilt.py}%`,
+                }}
+              >
+                <div className="hero-figure__frame">
+                  <img
+                    src={HERO_IMAGE}
+                    alt="KEYFORM 75 anodized aluminum mechanical keyboard with cream, carbon, and signal orange keycaps"
+                    className="hero-figure__img"
+                  />
+                  <span className="hero-figure__spotlight" aria-hidden="true" />
+                  <span className="corner-bracket corner-bracket--tl" aria-hidden="true" />
+                  <span className="corner-bracket corner-bracket--tr" aria-hidden="true" />
+                  <span className="corner-bracket corner-bracket--bl" aria-hidden="true" />
+                  <span className="corner-bracket corner-bracket--br" aria-hidden="true" />
+
+                  {/* Interactive Hardware Hotspot Pins */}
+                  <div
+                    className="hero-pin"
+                    style={{ top: '28%', left: '67%' }}
+                    onMouseEnter={() => setActivePin('encoder')}
+                    onMouseLeave={() => setActivePin(null)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActivePin((p) => (p === 'encoder' ? null : 'encoder'));
+                    }}
+                  >
+                    <span className="hero-pin__dot" aria-hidden="true">01</span>
+                    {activePin === 'encoder' && (
+                      <span className="hero-pin__tip mono-sm">KNURLED BRASS DIAL</span>
+                    )}
+                  </div>
+
+                  <div
+                    className="hero-pin"
+                    style={{ top: '53%', left: '54%' }}
+                    onMouseEnter={() => setActivePin('keycaps')}
+                    onMouseLeave={() => setActivePin(null)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActivePin((p) => (p === 'keycaps' ? null : 'keycaps'));
+                    }}
+                  >
+                    <span className="hero-pin__dot" aria-hidden="true">02</span>
+                    {activePin === 'keycaps' && (
+                      <span className="hero-pin__tip mono-sm">1.6MM DYE-SUB PBT</span>
+                    )}
+                  </div>
+
+                  <div
+                    className="hero-pin"
+                    style={{ top: '58%', left: '23%' }}
+                    onMouseEnter={() => setActivePin('chassis')}
+                    onMouseLeave={() => setActivePin(null)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActivePin((p) => (p === 'chassis' ? null : 'chassis'));
+                    }}
+                  >
+                    <span className="hero-pin__dot" aria-hidden="true">03</span>
+                    {activePin === 'chassis' && (
+                      <span className="hero-pin__tip mono-sm">6063-T6 GASKET CASE</span>
+                    )}
+                  </div>
+
+                  <span className="hero-figure__tag mono-sm">
+                    <span className="accent-dot accent-dot--pulse" aria-hidden="true" />
+                    FLAGSHIP · CLICK TO CONFIGURE
+                  </span>
+                </div>
+
+                <figcaption className="hero-figure__caption">
+                  <span className="mono-sm">FIG. 01 — KF-75 TACTILE (CREAM / CARBON)</span>
+                  <span className="mono-sm tabular-nums" style={{ fontWeight: 600 }}>
+                    ₹12,499
+                  </span>
+                </figcaption>
+              </figure>
+            </div>
           </div>
         </section>
 
@@ -399,11 +549,15 @@ export default function Catalogue() {
               </button>
             </div>
           ) : (
-            <div className="product-grid">
-              {filteredProducts.map((product) => (
+            <div
+              key={`${category}-${priceRange}-${sortBy}`}
+              className={`product-grid ${openPickerId ? 'product-grid--has-open' : ''}`}
+            >
+              {filteredProducts.map((product, idx) => (
                 <ProductCard
                   key={product.id}
                   product={product}
+                  index={idx}
                   isWished={wishlist.includes(product.id)}
                   isOpen={openPickerId === product.id}
                   selectedVariant={selectedVariants[product.id] ?? getDefaultVariant(product)}

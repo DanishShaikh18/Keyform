@@ -4,7 +4,7 @@
 
 KEYFORM is a mechanical keyboard and desk accessories storefront built as a frontend engineering assessment for **Quickeee** (Software Development Intern). It focuses on clean industrial design, strict single-source-of-truth pricing, predictable client-side state, and accessible interactions across desktop and mobile.
 
-> **Live Demo:** _[Deployment URL will be added after publishing]_
+> **Live Demo:** https://keyform-phi.vercel.app/
 
 ---
 

@@ -14,6 +14,13 @@ export default function Success() {
   const { lastOrder, showToast } = useShop();
   const navigate = useNavigate();
   const [sharedFeedback, setSharedFeedback] = useState('');
+  const [keyBounce, setKeyBounce] = useState(false);
+
+  const handlePressEnterKey = () => {
+    setKeyBounce(false);
+    window.requestAnimationFrame(() => setKeyBounce(true));
+    window.setTimeout(() => setKeyBounce(false), 320);
+  };
 
   const handleContinueShopping = () => {
     // Purchased bag and coupon are cleared inside completeOrder(), so an old
@@ -112,7 +119,14 @@ export default function Success() {
               </span>
             </div>
 
-            <div className="enter-keycap-housing" aria-hidden="true">
+            <button
+              type="button"
+              onClick={handlePressEnterKey}
+              aria-label="Press mechanical Enter keycap"
+              className={`enter-keycap-housing enter-keycap-interactive ${
+                keyBounce ? 'enter-keycap-interactive--pressed' : ''
+              }`}
+            >
               <div className="enter-keycap-skirt">
                 <div className="enter-keycap-cap">
                   <div className="enter-keycap-cap__top">
@@ -127,6 +141,7 @@ export default function Success() {
                       xmlns="http://www.w3.org/2000/svg"
                       width="28"
                       height="20"
+                      aria-hidden="true"
                     >
                       <path
                         d="M24 3V12H5M5 12L10 7M5 12L10 17"
@@ -139,7 +154,7 @@ export default function Success() {
                   </div>
                 </div>
               </div>
-            </div>
+            </button>
 
             <div className="success-copy">
               <h1 id="confirmation-heading" className="page-title">
