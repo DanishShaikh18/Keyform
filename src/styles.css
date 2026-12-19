@@ -107,10 +107,21 @@ img {
   max-width: 100%;
 }
 
-/* Focus visibility */
+/* Focus visibility & sticky-element clearance */
 :focus-visible {
   outline: 2px solid var(--kf-accent);
   outline-offset: 2px;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+summary,
+section[id] {
+  scroll-margin-top: 84px;
+  scroll-margin-bottom: 108px;
 }
 
 /* Utility classes */
@@ -717,8 +728,7 @@ img {
   border-radius: var(--radius-sm);
   padding: 0 var(--space-sm);
   gap: var(--space-xs);
-  min-width: 0;
-  width: 100%;
+  flex-shrink: 0;
 }
 
 .sort-box:focus-within {
@@ -735,8 +745,6 @@ img {
   cursor: pointer;
   outline: none;
   min-width: 0;
-  flex: 1;
-  width: 100%;
 }
 
 /* Category Keycaps */
@@ -2272,7 +2280,7 @@ button[aria-disabled='true'] {
   font-weight: 500;
 }
 
-/* Placeholder Route Cards (Phase 2) */
+/* Empty Route State Cards */
 .placeholder-page {
   padding: var(--space-2xl) 0;
   max-width: 640px;
@@ -2496,12 +2504,22 @@ button[aria-disabled='true'] {
   }
 
   .bag-row {
-    gap: var(--space-md);
+    gap: var(--space-sm);
   }
 
   .bag-row__img-wrap {
-    width: 88px;
-    height: 88px;
+    width: 80px;
+    height: 80px;
+  }
+
+  .bag-row__top {
+    gap: var(--space-xs);
+  }
+
+  .bag-row__title {
+    font-size: 16px;
+    line-height: 21px;
+    overflow-wrap: break-word;
   }
 
   .ticket-grid {
@@ -3243,13 +3261,45 @@ button[aria-disabled='true'] {
   }
 
   .sort-box {
+    width: 100%;
     max-width: 100%;
     overflow: hidden;
   }
 
   .sort-box__select {
+    flex: 1;
+    width: 100%;
     max-width: 100%;
     text-overflow: ellipsis;
+  }
+
+  .bag-list,
+  .bag-row,
+  .bag-row__body,
+  .bag-row__controls,
+  .bag-row__selectors,
+  .variant-select-wrap {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .bag-row__selectors {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .variant-select-wrap {
+    display: block;
+  }
+
+  .variant-select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .delivery-slots__grid,
@@ -3302,6 +3352,18 @@ button[aria-disabled='true'] {
   .enter-keycap-skirt {
     width: 196px;
     height: 98px;
+  }
+}
+
+@media (max-width: 480px) {
+  .bag-row {
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .bag-row__img-wrap {
+    width: 96px;
+    height: 96px;
   }
 }
 

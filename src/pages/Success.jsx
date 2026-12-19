@@ -11,12 +11,13 @@ import {
 import { useShop } from '../context/ShopContext.jsx';
 
 export default function Success() {
-  const { lastOrder, clearBagAndCoupon, showToast } = useShop();
+  const { lastOrder, showToast } = useShop();
   const navigate = useNavigate();
   const [sharedFeedback, setSharedFeedback] = useState('');
 
   const handleContinueShopping = () => {
-    clearBagAndCoupon();
+    // Purchased bag and coupon are cleared inside completeOrder(), so an old
+    // /success page reached via browser history never wipes a newly built bag.
     navigate('/');
   };
 

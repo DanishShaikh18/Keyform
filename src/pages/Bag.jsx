@@ -207,7 +207,9 @@ export default function Bag() {
                       pricing.qualifiesForFreeDelivery ? 'text-success' : 'muted-text'
                     }`}
                   >
-                    {formatINR(pricing.subtotal)} / {formatINR(target)}
+                    {pricing.qualifiesForFreeDelivery
+                      ? `${formatINR(pricing.subtotal)} · FREE UNLOCKED`
+                      : `${formatINR(pricing.subtotal)} / ${formatINR(target)}`}
                   </span>
                 </div>
 

@@ -75,9 +75,11 @@ export default function ProductCard({
           className="product-card__img"
         />
 
-        <span className="product-card__frame-label tabular-nums">
-          {String(imageIdx + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
-        </span>
+        {hasMultipleImages && (
+          <span className="product-card__frame-label tabular-nums">
+            {String(imageIdx + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
+          </span>
+        )}
 
         {hasMultipleImages && (
           <div className="product-card__dots">

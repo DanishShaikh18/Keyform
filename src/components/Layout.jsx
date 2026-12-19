@@ -40,10 +40,11 @@ export default function Layout({
 
   const wishlistTriggerRef = useRef(null);
   const wishlistCloseRef = useRef(null);
+  const wishlistDrawerRef = useRef(null);
   const mobileSearchInputRef = useRef(null);
   const [wasWishlistOpen, setWasWishlistOpen] = useState(false);
 
-  // Focus management for wishlist drawer
+  // Focus management + Tab trap for wishlist drawer
   useEffect(() => {
     if (wishlistOpen) {
       setWasWishlistOpen(true);
@@ -51,6 +52,22 @@ export default function Layout({
       const handleKeyDown = (event) => {
         if (event.key === 'Escape') {
           setWishlistOpen(false);
+          return;
+        }
+        if (event.key === 'Tab' && wishlistDrawerRef.current) {
+          const focusables = wishlistDrawerRef.current.querySelectorAll(
+            'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          );
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
         }
       };
       document.addEventListener('keydown', handleKeyDown);
@@ -259,6 +276,7 @@ export default function Layout({
             onClick={() => setWishlistOpen(false)}
           />
           <aside
+            ref={wishlistDrawerRef}
             role="dialog"
             aria-modal="true"
             aria-label="Saved wishlist items"

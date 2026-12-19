@@ -1,4 +1,4 @@
-export const HERO_IMAGE = '/products/hero_kf75.png';
+export const HERO_IMAGE = '/products/prod_kf75_tactile.jpg';
 
 export const CATEGORIES = ['All', 'Keyboards', 'Keycaps', 'Switches', 'Accessories'];
 
@@ -27,7 +27,7 @@ export const PRODUCTS = [
       'CNC-machined 6063-T6 aluminum 75% mechanical keyboard with silicone gasket mounting, hot-swap PCB, and 6.5° ergonomic typing angle.',
     price: 12499,
     mrp: 14999,
-    images: ['/products/prod_kf75_tactile.png'],
+    images: ['/products/prod_kf75_tactile.jpg'],
     colors: [
       { name: 'Cream / Carbon', hex: '#E8E5DC' },
       { name: 'Monolith Black', hex: '#171717' },
@@ -226,7 +226,7 @@ export const PRODUCTS = [
       'Essential bench maintenance kit featuring a wire keycap puller, hardened stainless switch puller, and anti-static dusting brush.',
     price: 399,
     mrp: 499,
-    images: ['/products/prod_puller_kit.png'],
+    images: ['/products/prod_puller_kit.jpg'],
     colors: [
       { name: 'Raw Steel', hex: '#D6D3CA' },
       { name: 'Black Oxide', hex: '#171717' },

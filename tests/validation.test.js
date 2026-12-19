@@ -213,4 +213,40 @@ describe('Order snapshot & receipt escaping', () => {
     expect(receipt).toContain(escapeHtml('<script>alert(1)</script>'));
     expect(receipt).toContain('Demonstration Order Notice');
   });
+
+  it('creates COD snapshots marked Due on delivery and escapes receipt fields', () => {
+    const bag = [
+      {
+        product: {
+          id: 'KF-AC04',
+          name: 'CNC Puller & Brush Kit',
+          images: ['/products/prod_puller_kit.jpg'],
+          price: 399,
+          mrp: 499,
+        },
+        color: 'Raw Steel',
+        option: 'Standard Kit',
+        qty: 1,
+      },
+    ];
+    const pricing = calculatePricing({ items: bag.map((b) => ({ ...b.product, qty: b.qty })), now: NOW });
+    const snapshot = createOrderSnapshot({
+      bag,
+      pricing,
+      address: { ...DEFAULT_ADDRESSES[0], landmark: '<b>Gate 2</b>' },
+      deliverySlotId: 'evening',
+      paymentMethod: 'cod',
+      orderId: 'KF-2026-8888',
+      now: NOW,
+    });
+
+    expect(snapshot.isCod).toBe(true);
+    expect(snapshot.paymentStatus).toBe('Due on delivery');
+    expect(snapshot.deliverySlot.id).toBe('evening');
+
+    const receipt = buildReceiptHtml(snapshot);
+    expect(receipt).toContain('Amount due on delivery');
+    expect(receipt).not.toContain('<b>Gate 2</b>');
+    expect(receipt).toContain('&lt;b&gt;Gate 2&lt;/b&gt;');
+  });
 });

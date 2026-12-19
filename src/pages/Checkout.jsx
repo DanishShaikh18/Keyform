@@ -72,6 +72,7 @@ export default function Checkout() {
   const [addressTouched, setAddressTouched] = useState({});
   const [addressSubmitAttempted, setAddressSubmitAttempted] = useState(false);
   const modalCloseBtnRef = useRef(null);
+  const modalDialogRef = useRef(null);
   const lastTriggerRef = useRef(null);
 
   // Revalidate COD eligibility whenever payable changes
@@ -91,6 +92,22 @@ export default function Checkout() {
     const handleKey = (event) => {
       if (event.key === 'Escape') {
         closeAddressDialog();
+        return;
+      }
+      if (event.key === 'Tab' && modalDialogRef.current) {
+        const focusables = modalDialogRef.current.querySelectorAll(
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
     document.addEventListener('keydown', handleKey);
@@ -536,6 +553,7 @@ export default function Checkout() {
         <>
           <div className="sheet-backdrop" aria-hidden="true" onClick={closeAddressDialog} />
           <div
+            ref={modalDialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={

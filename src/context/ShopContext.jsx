@@ -521,12 +521,6 @@ export function ShopProvider({ children }) {
     dispatch({ type: 'CLEAR_BAG' });
   }, []);
 
-  const clearBagAndCoupon = useCallback(() => {
-    setLastRemoved(null);
-    setCouponNotice(null);
-    dispatch({ type: 'CLEAR_BAG' });
-  }, []);
-
   const detailedBag = useMemo(
     () =>
       state.bag
@@ -580,7 +574,6 @@ export function ShopProvider({ children }) {
       selectAddress,
       saveAddress,
       completeOrder,
-      clearBagAndCoupon,
       showToast,
     }),
     [
@@ -610,7 +603,6 @@ export function ShopProvider({ children }) {
       selectAddress,
       saveAddress,
       completeOrder,
-      clearBagAndCoupon,
       showToast,
     ]
   );

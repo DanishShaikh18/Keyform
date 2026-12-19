@@ -186,6 +186,26 @@ describe('KEYFORM pricing engine', () => {
     expect(at5000.isCodEligible).toBe(false);
   });
 
+  it('ignores expired coupons when calculating total payable and savings', () => {
+    const result = calculatePricing({
+      items: [{ id: 'KF-SW01', price: 1299, mrp: 1599, qty: 1 }],
+      appliedCouponCode: 'FLASH250',
+      now: REVIEW_DATE,
+    });
+    expect(result.appliedCoupon).toBeNull();
+    expect(result.couponDiscount).toBe(0);
+    expect(result.couponEvaluation?.status).toBe('expired');
+    expect(result.payable).toBe(1299);
+    expect(result.totalSavings).toBe(300);
+  });
+
+  it('orders the best eligible offer first in available coupons', () => {
+    const evaluated = evaluateAllCoupons(1698, COUPONS, REVIEW_DATE);
+    expect(evaluated.available[0].coupon.code).toBe('KEY15');
+    expect(evaluated.available[0].isBest).toBe(true);
+    expect(evaluated.available[1].isBest).toBe(false);
+  });
+
   it('formats Indian Rupee amounts and calculates discount percentages', () => {
     expect(formatINR(12499)).toBe('₹12,499');
     expect(formatINR(124999)).toBe('₹1,24,999');
