@@ -1074,11 +1074,17 @@ section[id] {
   color: var(--kf-carbon);
 }
 
-/* Variant Picker (Desktop Popover) */
+/* Variant Picker (Desktop Floating Popover — never stretches sibling cards) */
+.product-card--open {
+  z-index: 30;
+}
+
 .variant-popover {
-  position: relative;
-  z-index: 20;
-  margin-top: var(--space-sm);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 35;
   padding: var(--space-md);
   background-color: var(--kf-paper);
   border: 1px solid var(--kf-carbon);
