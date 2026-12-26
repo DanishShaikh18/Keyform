@@ -8,6 +8,24 @@ KEYFORM is a mechanical keyboard and desk accessories storefront built as a fron
 
 ---
 
+## Screenshots
+
+![KEYFORM Desktop Hero](docs/screenshots/hero-desktop.png)
+
+| Catalogue (`/` — Hover Spotlight) | Shopping Bag (`/bag`) |
+| :---: | :---: |
+| ![KEYFORM Product Catalogue](docs/screenshots/catalogue-desktop.png) | ![KEYFORM Shopping Bag](docs/screenshots/bag-desktop.png) |
+
+| Coupons & Offers (`/coupons`) | Checkout (`/checkout`) |
+| :---: | :---: |
+| ![KEYFORM Coupons](docs/screenshots/coupons-desktop.png) | ![KEYFORM Checkout](docs/screenshots/checkout-desktop.png) |
+
+| Order Confirmation (`/success`) | Mobile View (`390×844`) |
+| :---: | :---: |
+| ![KEYFORM Order Confirmation](docs/screenshots/success-desktop.png) | <img src="docs/screenshots/catalogue-mobile.png" alt="KEYFORM Mobile Catalogue" width="260" /> |
+
+---
+
 ## Quick Start
 
 ```bash
